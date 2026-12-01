@@ -57,7 +57,7 @@
   --dim: #c2beb4;
   --faint: #8d8a81;
   --line: rgb(243 240 233 / 0.14);
-  --signal: #ff5b23;
+  --signal: #f3f0e9;
   --grain: 0.07;
 
   --background: var(--bg);
@@ -81,7 +81,7 @@
   --radius: 0.5rem;
 }
 
-/* Mode terang: kertas hangat, tinta hampir hitam, oranye sedikit lebih gelap supaya kontras */
+/* Mode terang: kertas hangat, tinta hampir hitam, aksen ikut warna tinta (monokrom) */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f4f1ea;
@@ -90,7 +90,7 @@
   --dim: #48453e;
   --faint: #6b675e;
   --line: rgb(21 20 15 / 0.14);
-  --signal: #c4410c;
+  --signal: #15140f;
   --grain: 0.045;
 }
 

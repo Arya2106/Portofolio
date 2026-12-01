@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 import Lanyard from "@/components/Lanyard";
 import LocalTime from "@/components/LocalTime";
-import ProjectCard from "@/components/ProjectCard";
+import ProjectCarousel, { type CarouselProject } from "@/components/ProjectCarousel";
 import ThemeToggle from "@/components/ThemeToggle";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check } from "lucide-react";
 import {
   featuredProject,
   projects,
@@ -20,6 +20,11 @@ import {
 const EMAIL = "maryasaputra2106@gmail.com";
 const totalProjects = projects.length + 1;
 const allSkills = skillGroups.flatMap((g) => g.items);
+
+const carouselProjects: CarouselProject[] = [
+  { key: "featured", ...featuredProject, live: true },
+  ...projects.map((p) => ({ ...p, key: String(p.id) })),
+];
 
 const navItems = [
   { href: "#projects", label: "Project" },
@@ -263,10 +268,10 @@ export default function Page() {
                     Live
                   </span>
                   {featuredProject.domain}
-                  <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <ArrowUpRight aria-hidden="true" strokeWidth={2} className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
-                <a href="#projects" className="text-sm text-dim underline-offset-4 transition-colors hover:text-fg hover:underline">
-                  Lihat semua project ↓
+                <a href="#projects" className="inline-flex items-center gap-1.5 text-sm text-dim underline-offset-4 transition-colors hover:text-fg hover:underline">
+                  Lihat semua project <ArrowDown aria-hidden="true" strokeWidth={2} className="h-3.5 w-3.5" />
                 </a>
               </div>
             </motion.div>
@@ -319,98 +324,13 @@ export default function Page() {
         </div>
 
         {/* Projects */}
-        <section id="projects" className="scroll-mt-14 mx-auto max-w-6xl px-5 py-28 md:px-8 md:py-40">
-          <SectionHeading label="Project" title="Yang pernah saya buat" aside={`${totalProjects} total`} />
-
-          {/* Featured: Ngalenyap */}
-          <Reveal className="grid gap-10 md:grid-cols-12 md:gap-12">
-            <a
-              href={featuredProject.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block md:col-span-7"
-            >
-              <div className="overflow-hidden rounded-lg border border-line bg-surface transition-colors group-hover:border-signal/60">
-                <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-                  <div className="flex gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-faint/60" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-faint/60" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-faint/60" />
-                  </div>
-                  <div className="flex flex-1 items-center gap-2 rounded bg-bg px-3 py-1 font-mono text-xs text-dim">
-                    <i className="fa-solid fa-lock text-[10px] text-faint" />
-                    {featuredProject.domain}
-                  </div>
-                </div>
-                <div className="relative aspect-16/10">
-                  <Image
-                    src={featuredProject.image}
-                    alt={`Tampilan halaman utama ${featuredProject.domain}`}
-                    fill
-                    priority
-                    sizes="(min-width: 768px) 60vw, 100vw"
-                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                  />
-                </div>
-              </div>
-            </a>
-
-            <div className="flex flex-col md:col-span-5">
-              <div className="flex items-baseline justify-between font-mono text-xs text-faint">
-                <span>01</span>
-                <span className="flex items-center gap-2 text-signal">
-                  <span className="h-1.5 w-1.5 bg-signal" />
-                  LIVE DI PRODUCTION
-                </span>
-              </div>
-              <h3 className="mt-4 font-display text-5xl font-bold tracking-tight md:text-6xl">
-                {featuredProject.title}
-              </h3>
-              <p className="mt-2 text-fg/80">{featuredProject.tagline}</p>
-              <p className="mt-5 text-sm leading-relaxed text-dim">{featuredProject.description}</p>
-
-              <ul className="mt-6 flex flex-col border-t border-line">
-                {featuredProject.features.map((f) => (
-                  <li key={f} className="flex gap-3 border-b border-line py-2.5 text-sm text-dim">
-                    <span className="text-faint">—</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <ul className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-faint">
-                {featuredProject.stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-
-              <a
-                href={featuredProject.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-bg transition-transform hover:-translate-y-0.5"
-              >
-                Kunjungi situsnya
-                <span className="transition-transform group-hover:translate-x-0.5">↗</span>
-              </a>
-            </div>
-          </Reveal>
-
-          {/* Project lainnya */}
-          <div className="mt-28 grid gap-x-12 gap-y-20 md:mt-40 md:grid-cols-2">
-            {projects.map((project, i) => (
-              <Reveal key={project.id} className="md:even:mt-28" delay={(i % 2) * 0.1}>
-                <ProjectCard
-                  index={i + 2}
-                  title={project.title}
-                  description={project.description}
-                  image={project.image}
-                  year={project.year}
-                  stack={project.stack}
-                />
-              </Reveal>
-            ))}
+        <section id="projects" className="scroll-mt-14 py-28 md:py-40">
+          <div className="mx-auto max-w-6xl px-5 md:px-8">
+            <SectionHeading label="Project" title="Yang pernah saya buat" aside={`${totalProjects} total`} />
           </div>
+          <Reveal>
+            <ProjectCarousel items={carouselProjects} />
+          </Reveal>
         </section>
 
         {/* Experience */}
@@ -486,7 +406,7 @@ export default function Page() {
                       onClick={copyEmail}
                       className="font-mono text-xs uppercase tracking-widest text-faint transition-colors hover:text-fg"
                     >
-                      {copied ? "Tersalin ✓" : "Salin"}
+                      {copied ? <span className="inline-flex items-center gap-1">Tersalin <Check aria-hidden="true" strokeWidth={2} className="h-3.5 w-3.5" /></span> : "Salin"}
                     </button>
                   </div>
                 </div>
@@ -501,9 +421,7 @@ export default function Page() {
                         className="group flex items-center justify-between border-b border-line py-4 text-sm transition-colors hover:text-signal"
                       >
                         {s.title}
-                        <span className="text-faint transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal">
-                          ↗
-                        </span>
+                        <ArrowUpRight aria-hidden="true" strokeWidth={2} className="h-4 w-4 text-faint transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" />
                       </a>
                     </li>
                   ))}
@@ -542,9 +460,9 @@ export default function Page() {
                     <button
                       type="submit"
                       disabled={status === "loading"}
-                      className="rounded-full bg-fg px-7 py-3 text-sm font-semibold text-bg transition-colors hover:bg-signal disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-full bg-fg px-7 py-3 text-sm font-semibold text-bg transition-colors hover:bg-dim disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {status === "loading" ? "Mengirim…" : "Kirim pesan →"}
+                      {status === "loading" ? "Mengirim…" : <>Kirim pesan <ArrowRight aria-hidden="true" strokeWidth={2} className="h-4 w-4" /></>}
                     </button>
                     <p className="text-sm text-dim" role="status" aria-live="polite">
                       {status === "success" && "Pesan terkirim. Terima kasih!"}
@@ -562,8 +480,8 @@ export default function Page() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-8">
           <span suppressHydrationWarning>© {new Date().getFullYear()} Muhammad Arya Saputra</span>
-          <a href="#home" className="transition-colors hover:text-fg">
-            Kembali ke atas ↑
+          <a href="#home" className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
+            Kembali ke atas <ArrowUp aria-hidden="true" strokeWidth={2} className="h-3.5 w-3.5" />
           </a>
         </div>
       </footer>
